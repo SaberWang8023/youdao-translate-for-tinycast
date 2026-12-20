@@ -1,0 +1,37 @@
+.eslintrc.json
+  s_e14ba925e7822d::t_719aa361137d1a 1-10
+.prettierrc
+  s_e14ba925e7822d::t_3dea527c194f20 1-4
+CHANGELOG.md
+  s_e14ba925e7822d::t_102eb08ae75ba6 1-33
+LICENSE
+  s_5301a4657724ac::t_11f708f127e4f7 1-21
+package.json
+  s_e14ba925e7822d::t_2af86e2f5aaf00 1-69
+tsconfig.json
+  s_e14ba925e7822d::t_d33e5b5ab87eb2 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f0cf278134803f7561f2599d26c531b2810c0442",
+  "prompts": {},
+  "sessions": {
+    "s_5301a4657724ac": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a287d5-c007-70a3-93ed-df4222e95769",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "SaberWang <saberwang8023@163.com>"
+    },
+    "s_e14ba925e7822d": {
+      "agent_id": {
+        "tool": "pi",
+        "id": "01a287bc-a9e7-71bd-8a41-ff9af239b700",
+        "model": "deepseek-flash"
+      },
+      "human_author": "SaberWang <saberwang8023@163.com>"
+    }
+  }
+}
