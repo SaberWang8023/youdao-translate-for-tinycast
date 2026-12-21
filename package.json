@@ -1,16 +1,16 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
-  "name": "youdao-translate",
-  "title": "Youdao Translate",
-  "description": "Translate typed or selected text between 100+ languages with Youdao Translate (有道翻译).",
+  "name": "youdao-translate-4-tinycast",
+  "title": "Youdao Translate 4 Tinycast",
+  "description": "Translate typed or selected text between 100+ languages with Youdao Translate (有道翻译) for tinycast.",
   "icon": "translate.png",
-  "author": "tiancheng92",
+  "author": "Saber",
   "license": "MIT",
   "commands": [
     {
       "name": "youdao_translate",
       "title": "Translate",
-      "subtitle": "Youdao",
+      "subtitle": "Youdao Translate 4 Tinycast",
       "description": "Translate text using Youdao",
       "mode": "view"
     }
@@ -20,26 +20,26 @@
       "name": "app_key",
       "type": "textfield",
       "required": true,
-      "title": "APP Key",
-      "description": "You can get Youdao Translate APP code at https://ai.youdao.com/console/",
-      "placeholder": "Youdao Translate APP code"
+      "title": "应用 ID",
+      "description": "在有道智云控制台（https://ai.youdao.com/console/）查看并复制应用 ID。",
+      "placeholder": "请输入有道应用 ID"
     },
     {
       "name": "app_secret",
       "type": "password",
       "required": true,
-      "title": "APP Secret",
-      "description": "You can get Youdao Translate APP secret at https://ai.youdao.com/console/",
-      "placeholder": "Youdao Translate APP Secret"
+      "title": "应用密钥",
+      "description": "在有道智云控制台（https://ai.youdao.com/console/）查看并复制应用密钥。",
+      "placeholder": "请输入有道应用密钥"
     },
     {
       "name": "handle_annotation",
       "type": "checkbox",
       "required": false,
-      "title": "Handle Annotation",
-      "description": "You can decide whether you want to remove comments from the input text",
-      "placeholder": "Handle Annotation",
-      "label": "Allow Handle Annotation"
+      "title": "移除代码注释标记",
+      "description": "开启后，翻译前会移除原文中常见的代码注释标记，如「//」和「/*」。",
+      "placeholder": "移除代码注释标记",
+      "label": "移除代码注释标记"
     }
   ],
   "dependencies": {
