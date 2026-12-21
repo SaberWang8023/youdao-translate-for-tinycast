@@ -1,0 +1,28 @@
+src/translate_selection.tsx
+  s_d697e01cc19000::t_da372fb9e82ad4 5
+  s_d697e01cc19000::t_49539620f33632 2
+  s_d697e01cc19000::t_ab8549b9d13dbc 4
+README.md
+  s_d697e01cc19000::t_da372fb9e82ad4 19
+src/youdao_translate.tsx
+  s_d697e01cc19000::t_49539620f33632 24-39,68,82-83,295,306,332,338,404-414,419
+  s_d697e01cc19000::t_ab8549b9d13dbc 400-403
+  s_d697e01cc19000::t_da372fb9e82ad4 10-11,121,126,147,157-173,194-200,207-210,212-234,243,249,258,281-285,291,299-302,311-314,327,334-337,339-343,346-349,357,385,387,415,420-429,469
+  s_d697e01cc19000::t_94b2bbcd1261a5 201-206,270-272
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "be5d11623a1cc8b3c075087c655200623577240c",
+  "prompts": {},
+  "sessions": {
+    "s_d697e01cc19000": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29a9e-84a5-7832-bb58-8d7fb56de6f7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "SaberWang <saberwang8023@163.com>"
+    }
+  }
+}
