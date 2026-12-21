@@ -13,6 +13,13 @@
       "subtitle": "Youdao Translate 4 Tinycast",
       "description": "Translate text using Youdao",
       "mode": "view"
+    },
+    {
+      "name": "translate_selection",
+      "title": "翻译选区",
+      "subtitle": "Youdao Translate 4 Tinycast",
+      "description": "直接翻译当前应用中选中的文字",
+      "mode": "view"
     }
   ],
   "preferences": [
@@ -40,6 +47,15 @@
       "description": "开启后，翻译前会移除原文中常见的代码注释标记，如「//」和「/*」。",
       "placeholder": "移除代码注释标记",
       "label": "移除代码注释标记"
+    },
+    {
+      "name": "split_camel_case",
+      "type": "checkbox",
+      "required": false,
+      "default": true,
+      "title": "拆分驼峰标识符",
+      "description": "翻译单个驼峰标识符时，先将它拆成单词，例如 getSelectedText 会按 get selected text 翻译。",
+      "label": "拆分驼峰标识符"
     }
   ],
   "dependencies": {
