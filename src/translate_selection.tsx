@@ -1,6 +1,6 @@
 import React from "react";
-import Translate from "./youdao_translate";
+import Translate, { SelectionLaunchContext } from "./youdao_translate";
 
-export default function TranslateSelection({ fallbackText }: { fallbackText?: string }) {
-  return <Translate fallbackText={fallbackText} translateSelection />;
+export default function TranslateSelection(props: { fallbackText?: string; launchContext?: SelectionLaunchContext }) {
+  return <Translate {...props} translateSelection />;
 }
