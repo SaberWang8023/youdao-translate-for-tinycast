@@ -1,0 +1,36 @@
+src/translate_selection.tsx
+  s_d697e01cc19000::t_e6ad8529663e92 1-6
+README.md
+  s_d697e01cc19000::t_1418ed9546409b 10-12,15,17-21,24
+src/translation.ts
+  s_d697e01cc19000::t_b9fe94c684e99e 10-14,16,39-64,68-72,77-79,92,96,101-102,106,111,144
+  s_d697e01cc19000::t_f794bbe2944977 65-67,73,75-76,87-91
+  s_d697e01cc19000::t_779a4bf2efc14f 74
+  s_d697e01cc19000::t_39db4e4b2ba707 141-142
+  s_d697e01cc19000::t_83c222f7db3b24 80
+src/youdao_translate.tsx
+  s_d697e01cc19000::t_88041411dccf17 299
+  s_d697e01cc19000::t_e6ad8529663e92 1,18,20-21,28-30,45,49-50,53-55,63-64,78-79,81-94,136,146,155,231,236-242,252-254,258,268-274,276,278-279,283-290,300,312,315,317-318,327-329,333-334,338,348,358-362,369
+  s_d697e01cc19000::t_0c169e7af5b88c 26
+  s_d697e01cc19000::t_39db4e4b2ba707 23,27,316
+  s_d697e01cc19000::t_ef3f231bf74150 22,24-25
+  s_d697e01cc19000::t_f794bbe2944977 72-77,223-229,243-251
+package.json
+  s_d697e01cc19000::t_e6ad8529663e92 16-22,50-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2648b71f7ce86876d005a110a86fb252c0f9f5ec",
+  "prompts": {},
+  "sessions": {
+    "s_d697e01cc19000": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29a9e-84a5-7832-bb58-8d7fb56de6f7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "SaberWang <saberwang8023@163.com>"
+    }
+  }
+}
