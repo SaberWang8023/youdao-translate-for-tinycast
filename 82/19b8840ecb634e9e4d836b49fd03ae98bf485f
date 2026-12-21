@@ -1,0 +1,45 @@
+src/youdao_translate.tsx
+  s_5301a4657724ac::t_28b232e3785884 1,5,11-13,16-18,20,22,29,33-42,44-59,63-64,68-69,73-81,84-97,99-100,110-114,116,118-129,131-144,146-150,152-163,171-174,177-179,183,187-194,199-205,208-217,231-265,275-277,279-285,287-313,315
+  s_5301a4657724ac::t_bb5e68bdf6ddc1 23-26,60-62,65-67,98,105-108,166-167,218-226,266-274
+  s_5301a4657724ac::t_e17e534c36877d 30
+src/speech.ts
+  s_5301a4657724ac::t_bb5e68bdf6ddc1 63-64,78-85,110
+  s_5301a4657724ac::t_f030120c85cb3a 1-21,30-60,65-77,86-109,111-128
+  s_5301a4657724ac::t_b2bab7cb61cff8 22-29,61-62
+src/translation.ts
+  s_5301a4657724ac::t_f030120c85cb3a 1-87,92-114
+  s_5301a4657724ac::t_b2bab7cb61cff8 88
+  s_5301a4657724ac::t_bb5e68bdf6ddc1 89-91
+src/languages.ts
+  s_5301a4657724ac::t_95de54fa6cf7dc 1-118
+package.json
+  h_5d7edba3f0edd2 4-5,7,13
+  s_5301a4657724ac::t_d9bafb550b0f1a 23-25,31-33,39-42
+  s_5301a4657724ac::t_45e5d8573fabe1 3
+README.md
+  s_5301a4657724ac::t_e17e534c36877d 7,9-11
+  s_5301a4657724ac::t_45e5d8573fabe1 1,18
+package-lock.json
+  s_5301a4657724ac::t_2790b042bd99f6 2,7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8219b8840ecb634e9e4d836b49fd03ae98bf485f",
+  "prompts": {},
+  "humans": {
+    "h_5d7edba3f0edd2": {
+      "author": "SaberWang <saberwang8023@163.com>"
+    }
+  },
+  "sessions": {
+    "s_5301a4657724ac": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a287d5-c007-70a3-93ed-df4222e95769",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "SaberWang <saberwang8023@163.com>"
+    }
+  }
+}
