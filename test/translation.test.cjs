@@ -113,3 +113,55 @@ test("大量连续标记和长空白不会丢失正文", async () => {
     assert.ok((await send(text)).source === text);
   }
 });
+
+test("通过 Tinycast 内置请求发送原文，特殊字符只编码一次", async (t) => {
+  const text = "a&b=c + 100% #?\n中文🙂";
+  const fetch = t.mock.method(globalThis, "fetch");
+  await send(text);
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.match(fetch.mock.calls[0].arguments[0], /^https:\/\/openapi\.youdao\.com\/api\?/);
+  assert.equal(host.requests[0].get("q"), text);
+});
+
+test("宿主未及时响应取消信号时仍在 15 秒超时，读取响应体也受限", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const reading = Promise.withResolvers();
+  const body = Promise.withResolvers();
+  let signal;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    signal = options.signal;
+    return {
+      ok: true,
+      json: () => {
+        reading.resolve();
+        return body.promise;
+      },
+    };
+  });
+  const result = send("test");
+  await reading.promise;
+  t.mock.timers.tick(14999);
+  assert.equal(signal.aborted, false);
+  t.mock.timers.tick(1);
+  assert.equal(signal.aborted, true);
+  await assert.rejects(result, /请求超时/);
+  body.resolve(host.response);
+});
+
+test("单行注释清理保留中间空行、行内网址和非换行分隔符", async () => {
+  host.preferences.handle_annotation = true;
+  const text = " // one\n  \n\t//! two\n\n/// three\u2028// four\nhttps://a/b";
+  assert.equal((await send(text)).source, "one\n  \ntwo\n\nthree\u2028// four\nhttps://a/b");
+});
+
+test("快捷互译按汉字码点和非汉字词数比较，保留汉字分词边界", async () => {
+  for (const [text, to] of [
+    ["𠮷", "en"],
+    ["a𠮷b", "zh-CHS"],
+    ["abc中文def", "en"],
+    ["a中b文c", "zh-CHS"],
+    ["123", "zh-CHS"],
+  ]) {
+    assert.equal((await send(text, "zh-en")).to, to);
+  }
+});

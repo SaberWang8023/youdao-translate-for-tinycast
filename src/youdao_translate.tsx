@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Action,
   ActionPanel,
@@ -20,17 +20,12 @@ import { Translation, TranslationSettings, translateText } from "./translation";
 
 const defaultSettings: TranslationSettings = { mode: "custom", pair: { from: "auto", to: "auto" } };
 
-interface SelectionLaunchContext {
-  selectionText?: string;
-  editOnly?: boolean;
-}
-
 async function reopenWithText(text: string, editOnly = false) {
   const options = {
     name: "youdao_translate",
     type: LaunchType.UserInitiated,
     fallbackText: text,
-    context: { selectionText: text, editOnly },
+    context: { editOnly },
   };
   try {
     await launchCommand(options);
@@ -50,6 +45,7 @@ function readSettings(stored: unknown): TranslationSettings {
 }
 
 function singleLine(text: string) {
+  if (!/[\n\r\v\f\u0085\u2028\u2029]/.test(text)) return text;
   return text
     .split(/[\n\r\v\f\u0085\u2028\u2029]+/)
     .filter(Boolean)
@@ -73,6 +69,10 @@ function DraftEditor({
   const [mode, setMode] = useState(settings.mode);
   const [from, setFrom] = useState(settings.pair.from);
   const [to, setTo] = useState(settings.pair.to);
+  const options = useMemo(
+    () => mode === "custom" && languages.map(([id, title]) => <Form.Dropdown.Item key={id} value={id} title={title} />),
+    [mode]
+  );
   return (
     <Form
       navigationTitle="编辑原文和语言"
@@ -106,14 +106,10 @@ function DraftEditor({
             value={from}
             onChange={(code) => isLanguageCode(code) && setFrom(code)}
           >
-            {languages.map(([id, title]) => (
-              <Form.Dropdown.Item key={id} value={id} title={title} />
-            ))}
+            {options}
           </Form.Dropdown>
           <Form.Dropdown id="to" title="目标语言" value={to} onChange={(code) => isLanguageCode(code) && setTo(code)}>
-            {languages.map(([id, title]) => (
-              <Form.Dropdown.Item key={id} value={id} title={title} />
-            ))}
+            {options}
           </Form.Dropdown>
         </>
       )}
@@ -158,8 +154,16 @@ function ResultActions({
 
 type ResultState =
   | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; result: Translation };
+  | { status: "error"; message: string; retry: () => void }
+  | { status: "ready"; result: Translation; translation: string; markdown?: string };
+
+const loading: ResultState = { status: "loading" };
+
+function readyState(result: Translation): ResultState {
+  const translation = result.lines.join("\n");
+  const showDictionary = result.isWord && (result.explanations.length > 0 || result.web.length > 0 || result.phonetic);
+  return { status: "ready", result, translation, markdown: showDictionary ? undefined : plainMarkdown(translation) };
+}
 
 interface ResultInput {
   query: string;
@@ -167,23 +171,8 @@ interface ResultInput {
   onEdit: () => void;
 }
 
-function Result({ text, settings, input }: { text: string; settings: TranslationSettings; input: ResultInput }) {
-  const [state, setState] = useState<ResultState>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
+function Result({ state, input }: { state: ResultState; input: ResultInput }) {
   const speech = useSpeech();
-  useEffect(() => {
-    const controller = new AbortController();
-    setState({ status: "loading" });
-    translateText(text, settings, controller.signal).then(
-      (result) => {
-        if (!controller.signal.aborted) setState({ status: "ready", result });
-      },
-      (error: Error) => {
-        if (!controller.signal.aborted) setState({ status: "error", message: error.message });
-      }
-    );
-    return () => controller.abort();
-  }, [text, settings, attempt]);
 
   const search = {
     searchText: input.query,
@@ -220,16 +209,15 @@ function Result({ text, settings, input }: { text: string; settings: Translation
       "翻译失败",
       plainMarkdown(state.message),
       <ActionPanel>
-        <Action title="重试" icon={Icon.ArrowClockwise} onAction={() => setAttempt((attempt) => attempt + 1)} />
+        <Action title="重试" icon={Icon.ArrowClockwise} onAction={state.retry} />
         {editAction}
       </ActionPanel>
     );
   }
 
-  const { result } = state;
+  const { result, translation, markdown } = state;
   const direction = `${languageTitle(result.from)} → ${languageTitle(result.to)}`;
-  const translation = result.lines.join("\n");
-  if (result.isWord && (result.explanations.length > 0 || result.web.length > 0 || result.phonetic)) {
+  if (markdown === undefined) {
     return (
       <List {...search} navigationTitle={direction}>
         <List.Section title="译文">
@@ -271,10 +259,17 @@ function Result({ text, settings, input }: { text: string; settings: Translation
 
   return renderDetail(
     direction,
-    plainMarkdown(translation),
+    markdown,
     <ResultActions result={result} text={translation} speech={speech} editAction={editAction} />,
     "译文"
   );
+}
+
+interface CommandInput {
+  draft?: string;
+  query: string;
+  submittedText?: string;
+  settings?: TranslationSettings;
 }
 
 export default function Main({
@@ -282,31 +277,68 @@ export default function Main({
   launchContext,
 }: {
   fallbackText?: string;
-  launchContext?: SelectionLaunchContext;
+  launchContext?: { editOnly?: boolean };
 }) {
   const { push } = useNavigation();
-  const contextText = typeof launchContext?.selectionText === "string" ? launchContext.selectionText : undefined;
-  const initialText = fallbackText?.trim() ? fallbackText : contextText;
-  const [draft, setDraft] = useState(initialText);
-  const [query, setQuery] = useState(singleLine(initialText ?? ""));
-  const [submittedText, setSubmittedText] = useState<string>();
-  const lastQuery = useRef(query);
-  const currentDraft = useRef(draft);
-  const pendingSelection = useRef(!launchContext?.editOnly);
-  const [settings, setSettings] = useState<TranslationSettings>();
+  const editOnly = launchContext?.editOnly;
+  const initialText = useMemo(
+    () => (editOnly || fallbackText?.trim() ? fallbackText : undefined),
+    [editOnly, fallbackText]
+  );
+  const [view, setView] = useState<CommandInput & { result?: ResultState }>(() => ({
+    draft: initialText,
+    query: singleLine(initialText ?? ""),
+    submittedText: editOnly ? undefined : initialText?.trim(),
+  }));
+  const { draft, query, settings, result } = view;
+  const latest = useRef<CommandInput>(view);
+  const pendingSelection = useRef(!editOnly && initialText === undefined);
+  const request = useRef<AbortController>();
 
-  useEffect(() => {
+  // 原文和语对都就绪后立即请求，加载界面与网络并行。
+  function updateInput(next: CommandInput) {
+    if (next.draft !== undefined) pendingSelection.current = false;
+    latest.current = next;
+    request.current?.abort();
+    request.current = undefined;
+    if (!next.submittedText || !next.settings) {
+      setView(next);
+      return;
+    }
+    const controller = new AbortController();
+    request.current = controller;
+    const task = translateText(next.submittedText, next.settings, controller.signal);
+    setView({ ...next, result: loading });
+    task.then(
+      (value) => {
+        if (!controller.signal.aborted) setView({ ...next, result: readyState(value) });
+      },
+      (error: Error) => {
+        if (controller.signal.aborted) return;
+        const retry = () => {
+          if (!controller.signal.aborted) updateInput(next);
+        };
+        setView({ ...next, result: { status: "error", message: error.message, retry } });
+      }
+    );
+  }
+
+  useLayoutEffect(() => {
     let active = true;
     if (initialText === undefined && pendingSelection.current) {
       getSelectedText().then(
         async (selection) => {
-          if (!active || !pendingSelection.current || !selection.trim()) return;
+          if (!active || !pendingSelection.current) return;
+          const text = selection.trim();
+          if (!text) return;
           if (await reopenWithText(selection)) return;
           if (!active || !pendingSelection.current) return;
-          currentDraft.current = selection;
-          setDraft(selection);
-          lastQuery.current = singleLine(selection);
-          setQuery(lastQuery.current);
+          updateInput({
+            draft: selection,
+            query: singleLine(selection),
+            submittedText: text,
+            settings: latest.current.settings,
+          });
         },
         () => undefined
       );
@@ -316,42 +348,26 @@ export default function Main({
     };
   }, [initialText]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let active = true;
     LocalStorage.getItem<string>("languagePair")
       .catch(() => undefined)
       .then((stored) => {
-        if (active) setSettings((current) => current ?? readSettings(stored));
+        if (active && !latest.current.settings) updateInput({ ...latest.current, settings: readSettings(stored) });
       });
     return () => {
       active = false;
+      request.current?.abort();
     };
   }, []);
 
-  useEffect(() => {
-    const text = currentDraft.current?.trim();
-    if (!pendingSelection.current || !text || !settings) return;
-    pendingSelection.current = false;
-    setSubmittedText(text);
-  }, [draft, settings]);
-
-  function updateDraft(text: string) {
-    currentDraft.current = text;
-    setDraft(text);
-  }
-
   function changeQuery(next: string) {
-    if (lastQuery.current === next || (next === initialText && currentDraft.current === initialText)) return;
-    pendingSelection.current = false;
-    setSubmittedText(undefined);
-    lastQuery.current = next;
-    setQuery(next);
-    updateDraft(next);
+    if (latest.current.query === next || (next === initialText && latest.current.draft === initialText)) return;
+    updateInput({ draft: next, query: next, settings: latest.current.settings });
   }
 
-  async function resetQuery() {
-    lastQuery.current = "";
-    setQuery("");
+  async function resetQuery(text: string, selected = latest.current.settings) {
+    updateInput({ draft: text, query: "", settings: selected });
     await clearSearchBar().catch(() => undefined);
   }
 
@@ -364,37 +380,48 @@ export default function Main({
       () => false
     );
     if (persisted && (await reopenWithText(text, true))) return true;
-    setSubmittedText(undefined);
-    await resetQuery();
-    updateDraft(text);
-    setSettings(selected);
+    await resetQuery(text, selected);
     return false;
   }
 
   function editDraft() {
     if (!settings) return;
     pendingSelection.current = false;
-    push(<DraftEditor text={currentDraft.current ?? ""} settings={settings} onSave={save} />);
-  }
-
-  if (submittedText && settings) {
-    return (
-      <Result text={submittedText} settings={settings} input={{ query, onChange: changeQuery, onEdit: editDraft }} />
-    );
+    push(<DraftEditor text={latest.current.draft ?? ""} settings={settings} onSave={save} />);
   }
 
   function translate() {
-    const text = currentDraft.current?.trim();
+    const text = latest.current.draft?.trim();
     if (!text) {
       void showToast({ style: Toast.Style.Failure, title: "请输入或选中文字" }).catch(() => undefined);
       return;
     }
-    if (!settings) return;
-    pendingSelection.current = false;
-    setSubmittedText(text);
+    if (!settings || latest.current.submittedText) return;
+    updateInput({ ...latest.current, submittedText: text });
   }
 
   const hasText = Boolean(draft?.trim());
+  // 操作执行时从 latest 读取原文，连续输入不必重建整组菜单。
+  const actions = useMemo(
+    () => (
+      <ActionPanel>
+        <Action title="翻译" icon={Icon.ArrowRight} onAction={translate} />
+        <Action
+          title="编辑原文和语言"
+          icon={Icon.Pencil}
+          shortcut={{ modifiers: ["cmd"], key: "e" }}
+          onAction={editDraft}
+        />
+        {hasText && <Action title="清空原文" icon={Icon.Trash} onAction={() => resetQuery("")} />}
+      </ActionPanel>
+    ),
+    [hasText, settings, push]
+  );
+
+  if (result) {
+    return <Result state={result} input={{ query, onChange: changeQuery, onEdit: editDraft }} />;
+  }
+
   const { mode, pair } = settings ?? defaultSettings;
   const languageMode = mode === "zh-en" ? "中英快捷互译" : `${languageTitle(pair.from)} → ${languageTitle(pair.to)}`;
   return (
@@ -413,28 +440,7 @@ export default function Main({
         subtitle={languageMode}
         icon={Icon.Text}
         detail={hasText ? <List.Item.Detail markdown={plainMarkdown(draft ?? "")} /> : undefined}
-        actions={
-          <ActionPanel>
-            <Action title="翻译" icon={Icon.ArrowRight} onAction={translate} />
-            <Action
-              title="编辑原文和语言"
-              icon={Icon.Pencil}
-              shortcut={{ modifiers: ["cmd"], key: "e" }}
-              onAction={editDraft}
-            />
-            {hasText && (
-              <Action
-                title="清空原文"
-                icon={Icon.Trash}
-                onAction={async () => {
-                  pendingSelection.current = false;
-                  updateDraft("");
-                  await resetQuery();
-                }}
-              />
-            )}
-          </ActionPanel>
-        }
+        actions={actions}
       />
     </List>
   );

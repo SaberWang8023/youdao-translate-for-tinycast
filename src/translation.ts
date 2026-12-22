@@ -1,7 +1,12 @@
 import { getPreferenceValues } from "@raycast/api";
 import crypto from "crypto";
-import fetch from "node-fetch";
 import type { LanguageCode } from "./languages";
+
+// Tinycast 提供的网络接口。
+declare const fetch: (
+  url: string,
+  options: { signal: AbortSignal }
+) => Promise<{ ok: boolean; json(): Promise<unknown> }>;
 
 export interface LanguagePair {
   from: LanguageCode;
@@ -60,12 +65,15 @@ function responseError(code: string) {
 function resolvePair(text: string, settings: TranslationSettings): LanguagePair {
   if (settings.mode === "custom") return settings.pair;
 
-  const han = text.match(/\p{Script=Han}/gu)?.length ?? 0;
-  const otherWords = text.replace(/\p{Script=Han}/gu, " ").match(/\p{L}+/gu)?.length ?? 0;
-  const hasKanaOrHangul = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text);
-  return han > 0 && han >= otherWords && !hasKanaOrHangul
-    ? { from: "zh-CHS", to: "en" }
-    : { from: "auto", to: "zh-CHS" };
+  const toChinese: LanguagePair = { from: "auto", to: "zh-CHS" };
+  if (!/\p{Script=Han}/u.test(text) || /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(text)) {
+    return toChinese;
+  }
+  const otherWords = text.replace(/\p{Script=Han}+/gu, " ").match(/\p{L}+/gu)?.length ?? 0;
+  if (otherWords <= 1 || (text.match(/\p{Script=Han}/gu)?.length ?? 0) >= otherWords) {
+    return { from: "zh-CHS", to: "en" };
+  }
+  return toChinese;
 }
 
 function splitCamelCase(text: string) {
@@ -80,6 +88,10 @@ function splitCamelCase(text: string) {
 }
 
 function stripComments(text: string) {
+  if (!text.includes("/*")) {
+    // 只按换行符分行，保留空行和行内的注释标记。
+    return text.includes("//") ? text.replace(/(^|\n)[^\S\n]*\/\/[!/]?[ \t]?/g, "$1") : text;
+  }
   const lines = text.split("\n");
   const output: string[] = [];
   for (let i = 0; i < lines.length; i++) {
@@ -110,6 +122,12 @@ function strings(values: unknown): string[] {
     : [];
 }
 
+async function requestTranslation(url: string, signal: AbortSignal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error();
+  return response.json() as Promise<YoudaoResponse | null>;
+}
+
 export async function translateText(
   text: string,
   settings: TranslationSettings,
@@ -132,18 +150,22 @@ export async function translateText(
     .update(app_key + query + salt + app_secret)
     .digest("hex")
     .toUpperCase();
-  const url = new URL("https://openapi.youdao.com/api");
-  url.search = new URLSearchParams({
+  const params = new URLSearchParams({
     q: query,
     appKey: app_key,
     from: pair.from,
     to: pair.to,
     salt,
     sign,
-  }).toString();
+  });
+  const url = `https://openapi.youdao.com/api?${params}`;
 
   const request = new AbortController();
   const cancel = () => request.abort();
+  // Tinycast 可能等网络返回后才检查取消信号，界面仍须按时结束等待。
+  const cancelled = new Promise<never>((_, reject) => {
+    request.signal.addEventListener("abort", () => reject(new Error()), { once: true });
+  });
   signal.addEventListener("abort", cancel, { once: true });
   if (signal.aborted) cancel();
   let timedOut = false;
@@ -154,9 +176,7 @@ export async function translateText(
 
   let data: YoudaoResponse | null;
   try {
-    const response = await fetch(url.toString(), { signal: request.signal });
-    if (!response.ok) throw new Error();
-    data = (await response.json()) as YoudaoResponse | null;
+    data = await Promise.race([requestTranslation(url, request.signal), cancelled]);
   } catch {
     throw new Error(timedOut ? "请求超时，请重试。" : "无法读取有道翻译响应，请检查网络后重试。");
   } finally {

@@ -113,12 +113,14 @@ export const languages = [
   ["mww", "Bai Hmong"],
 ] as const;
 
+const titles = new Map<string, string>(languages);
+
 export function languageTitle(code: string) {
-  return languages.find(([value]) => value === code)?.[1] ?? code;
+  return titles.get(code) ?? code;
 }
 
 export type LanguageCode = typeof languages[number][0];
 
 export function isLanguageCode(code: string): code is LanguageCode {
-  return languages.some(([id]) => id === code);
+  return titles.has(code);
 }

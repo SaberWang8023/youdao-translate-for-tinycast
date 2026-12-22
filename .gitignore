@@ -1,9 +1,8 @@
 # Dependencies
 /node_modules/
 
-# Raycast build output
+# Tinycast 扩展构建产物
 /dist/
-/.raycast/
 
 # TypeScript
 *.tsbuildinfo

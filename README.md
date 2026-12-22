@@ -1,4 +1,4 @@
-# 有道翻译 · Raycast 和 Tinycast
+# 有道翻译 · Tinycast
 
 在[有道智云控制台](https://ai.youdao.com/console/)为应用绑定文本翻译服务，把应用 ID 和应用密钥填入扩展设置。
 
@@ -15,5 +15,9 @@
 ```text
 tinycast://extensions/saber/youdao-translate-4-tinycast/youdao_translate?fallbackText={selection}
 ```
+
+## 开发说明
+
+本项目仅支持 Tinycast。Tinycast 在运行时提供 `@raycast/api` 和 `fetch`，从 GitHub 安装时使用 `ray build` 构建扩展。开发时无需安装 Raycast 应用。
 
 基于 `tiancheng92` 的 [Raycast 有道翻译扩展](https://github.com/raycast/extensions/tree/886cbd73fe377ad1d8f0c17083e6cd4c96748a33/extensions/youdao-translate)。

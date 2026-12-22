@@ -1,8 +1,7 @@
 {
-  "$schema": "https://www.raycast.com/schemas/extension.json",
   "name": "youdao-translate-4-tinycast",
   "title": "Youdao Translate 4 Tinycast",
-  "description": "Translate typed or selected text between 100+ languages with Youdao Translate (有道翻译) for tinycast.",
+  "description": "在 Tinycast 中用有道翻译选中或输入的文字，支持 100 多种语言。",
   "icon": "translate.png",
   "author": "Saber",
   "license": "MIT",
@@ -51,11 +50,8 @@
       "label": "拆分驼峰标识符"
     }
   ],
-  "dependencies": {
-    "@raycast/api": "^1.38.2",
-    "node-fetch": "^3.2.9"
-  },
   "devDependencies": {
+    "@raycast/api": "^1.38.2",
     "@types/node": "^18.6.1",
     "@types/react": "^18.0.15",
     "@typescript-eslint/eslint-plugin": "^5.31.0",
@@ -68,12 +64,11 @@
   },
   "scripts": {
     "build": "ray build -e dist",
-    "dev": "ray develop",
-    "fix-lint": "ray lint --fix",
-    "lint": "ray lint",
-    "publish": "ray publish",
+    "fix-lint": "npm run lint -- --fix",
+    "lint": "eslint --max-warnings 0 --ext .ts,.tsx src",
+    "bench": "tsc --outDir .test-dist && node test/benchmark.cjs",
     "test": "tsc --outDir .test-dist && node --test test/*.test.cjs",
-    "check": "eslint --max-warnings 0 --ext .ts,.tsx src && npm test"
+    "check": "npm run lint && npm test"
   },
   "platforms": [
     "macOS"
