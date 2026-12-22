@@ -11,7 +11,7 @@
       "name": "youdao_translate",
       "title": "Translate",
       "subtitle": "Youdao Translate 4 Tinycast",
-      "description": "Translate text using Youdao",
+      "description": "直接翻译选中的文字，也可以输入或粘贴原文",
       "mode": "view"
     }
   ],
@@ -40,6 +40,15 @@
       "description": "开启后，翻译前会移除原文中常见的代码注释标记，如「//」和「/*」。",
       "placeholder": "移除代码注释标记",
       "label": "移除代码注释标记"
+    },
+    {
+      "name": "split_camel_case",
+      "type": "checkbox",
+      "required": false,
+      "default": true,
+      "title": "拆分驼峰标识符",
+      "description": "翻译单个驼峰标识符时，先将它拆成单词，例如 getSelectedText 会按 get selected text 翻译。",
+      "label": "拆分驼峰标识符"
     }
   ],
   "dependencies": {
@@ -53,15 +62,18 @@
     "@typescript-eslint/parser": "^5.31.0",
     "eslint": "^8.20.0",
     "eslint-config-prettier": "^8.5.0",
-    "typescript": "^4.7.4",
-    "prettier": "^2.5.1"
+    "prettier": "^2.5.1",
+    "react-test-renderer": "18.1.0",
+    "typescript": "^4.7.4"
   },
   "scripts": {
     "build": "ray build -e dist",
     "dev": "ray develop",
     "fix-lint": "ray lint --fix",
     "lint": "ray lint",
-    "publish": "ray publish"
+    "publish": "ray publish",
+    "test": "tsc --outDir .test-dist && node --test test/*.test.cjs",
+    "check": "eslint --max-warnings 0 --ext .ts,.tsx src && npm test"
   },
   "platforms": [
     "macOS"

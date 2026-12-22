@@ -1,19 +1,19 @@
-# youdao translate 4 tinycast
+# 有道翻译 · Raycast 和 Tinycast
 
-在 Raycast 和 Tinycast 中使用有道翻译，支持 111 种语言。
+在[有道智云控制台](https://ai.youdao.com/console/)为应用绑定文本翻译服务，把应用 ID 和应用密钥填入扩展设置。
 
-本项目基于 [Raycast 有道翻译扩展](https://github.com/raycast/extensions/tree/886cbd73fe377ad1d8f0c17083e6cd4c96748a33/extensions/youdao-translate)，原扩展作者为 `tiancheng92`。
+选中文字后打开 `Translate`。也可以直接输入或粘贴，按 `↩` 翻译，再按 `↩` 复制。改译时直接修改搜索栏。编辑多行原文或切换语言请按 `⌘E`，用 `⌘↩` 保存。
 
-## 使用
+用 `⌘L` 朗读译文，`⌘⇧L` 朗读原文，`⌃.` 停止。翻译代码时，可在扩展设置里调整拆词和注释清理。
 
-- 打开 `Translate` 命令后，输入、粘贴文字，或使用从原应用读取的选区，按 `↩` 翻译。
-- 按 `⌘E` 编辑多行原文或选择源语言、目标语言。按 `⌘↩` 保存，回到主界面后按 `↩` 翻译。
-- 在结果页按 `⌘L` 朗读译文，按 `⌘⇧L` 朗读原文，按 `⌃.` 停止。朗读使用 macOS 语音，按有道识别出的语言选择声音。
+## Tinycast 快捷键
 
-### Tinycast
+在 macOS 中授予 Tinycast 辅助功能权限，再为 `Translate` 录制快捷键。旧的「翻译选区」快捷键可改绑到这里。
 
-允许 Tinycast 使用 macOS 的辅助功能权限。如果某个应用通过普通命令读不到选区，可以在 Tinycast 的 Quicklinks 中新建下面的链接并绑定快捷键。Tinycast 会在打开翻译界面前读取选区，必要时尝试模拟复制。
+如果某个应用读不到选区，可用这条 Quicklink 让 Tinycast 在启动前读取选区，必要时尝试模拟复制。
 
 ```text
 tinycast://extensions/saber/youdao-translate-4-tinycast/youdao_translate?fallbackText={selection}
 ```
+
+基于 `tiancheng92` 的 [Raycast 有道翻译扩展](https://github.com/raycast/extensions/tree/886cbd73fe377ad1d8f0c17083e6cd4c96748a33/extensions/youdao-translate)。
