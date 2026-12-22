@@ -1,10 +1,11 @@
 import { getPreferenceValues } from "@raycast/api";
 import crypto from "crypto";
 import fetch from "node-fetch";
+import type { LanguageCode } from "./languages";
 
 export interface LanguagePair {
-  from: string;
-  to: string;
+  from: LanguageCode;
+  to: LanguageCode;
 }
 
 export interface TranslationSettings {
@@ -78,6 +79,31 @@ function splitCamelCase(text: string) {
   return words.map((word) => (/^[A-Z\d]+$/.test(word) ? word : word.toLowerCase())).join(" ");
 }
 
+function stripComments(text: string) {
+  const lines = text.split("\n");
+  const output: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trimStart().startsWith("/*")) {
+      output.push(line.replace(/^\s*\/\/[!/]?[ \t]?/, ""));
+      continue;
+    }
+
+    const start = i;
+    let end = line.indexOf("*/", line.indexOf("/*") + 2);
+    while (end === -1 && i + 1 < lines.length) end = lines[++i].indexOf("*/");
+    const block = lines.slice(start, i + 1).join("\n");
+    if (end === -1 || lines[i].slice(end + 2).trim()) {
+      output.push(block);
+      continue;
+    }
+
+    const body = block.trim().slice(2, -2).replace(/^\*/, "");
+    output.push(body.replace(/\n[ \t]*\*(?:[ \t]|(?=\n|$))/g, "\n").trim());
+  }
+  return output.join("\n");
+}
+
 function strings(values: unknown): string[] {
   return Array.isArray(values)
     ? values.filter((value): value is string => typeof value === "string" && value.trim() !== "")
@@ -96,7 +122,7 @@ export async function translateText(
     split_camel_case?: boolean;
   }>();
   const normalized = text.replace(/\r\n?/g, "\n");
-  const source = (handle_annotation ? normalized.replace(/\/\/\/|\/\/!|\/\*|\*\/|\/\//g, "") : normalized).trim();
+  const source = (handle_annotation ? stripComments(normalized) : normalized).trim();
   if (!source) throw new Error("请输入要翻译的文字。");
   const pair = resolvePair(source, settings);
   const query = split_camel_case === false ? source : splitCamelCase(source);

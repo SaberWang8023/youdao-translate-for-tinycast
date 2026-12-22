@@ -116,3 +116,9 @@ export const languages = [
 export function languageTitle(code: string) {
   return languages.find(([value]) => value === code)?.[1] ?? code;
 }
+
+export type LanguageCode = typeof languages[number][0];
+
+export function isLanguageCode(code: string): code is LanguageCode {
+  return languages.some(([id]) => id === code);
+}

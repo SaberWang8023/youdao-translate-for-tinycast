@@ -14,7 +14,7 @@ import {
   Toast,
   useNavigation,
 } from "@raycast/api";
-import { languages, languageTitle } from "./languages";
+import { isLanguageCode, languages, languageTitle } from "./languages";
 import { useSpeech } from "./speech";
 import { Translation, TranslationSettings, translateText } from "./translation";
 
@@ -25,22 +25,25 @@ interface SelectionLaunchContext {
   editOnly?: boolean;
 }
 
-function reopenWithText(text: string, editOnly = false) {
-  // Tinycast 用 fallbackText 回填搜索栏。Raycast 可通过启动上下文读取原文。
+async function reopenWithText(text: string, editOnly = false) {
   const options = {
     name: "youdao_translate",
     type: LaunchType.UserInitiated,
     fallbackText: text,
     context: { selectionText: text, editOnly },
   };
-  return launchCommand(options);
+  try {
+    await launchCommand(options);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function readSettings(stored: unknown): TranslationSettings {
-  // 保留旧版本读取的前两列，回退后仍能使用已保存的语对。
   if (typeof stored !== "string") return defaultSettings;
   const [from, to, mode] = stored.split(",");
-  if (languages.some(([id]) => id === from) && languages.some(([id]) => id === to)) {
+  if (isLanguageCode(from) && isLanguageCode(to)) {
     return { mode: mode === "zh-en" ? "zh-en" : "custom", pair: { from, to } };
   }
   return defaultSettings;
@@ -97,12 +100,17 @@ function DraftEditor({
       </Form.Dropdown>
       {mode === "custom" && (
         <>
-          <Form.Dropdown id="from" title="原文语言" value={from} onChange={setFrom}>
+          <Form.Dropdown
+            id="from"
+            title="原文语言"
+            value={from}
+            onChange={(code) => isLanguageCode(code) && setFrom(code)}
+          >
             {languages.map(([id, title]) => (
               <Form.Dropdown.Item key={id} value={id} title={title} />
             ))}
           </Form.Dropdown>
-          <Form.Dropdown id="to" title="目标语言" value={to} onChange={setTo}>
+          <Form.Dropdown id="to" title="目标语言" value={to} onChange={(code) => isLanguageCode(code) && setTo(code)}>
             {languages.map(([id, title]) => (
               <Form.Dropdown.Item key={id} value={id} title={title} />
             ))}
@@ -293,12 +301,8 @@ export default function Main({
       getSelectedText().then(
         async (selection) => {
           if (!active || !pendingSelection.current || !selection.trim()) return;
-          try {
-            await reopenWithText(selection);
-            return;
-          } catch {
-            if (!active || !pendingSelection.current) return;
-          }
+          if (await reopenWithText(selection)) return;
+          if (!active || !pendingSelection.current) return;
           currentDraft.current = selection;
           setDraft(selection);
           lastQuery.current = singleLine(selection);
@@ -337,7 +341,6 @@ export default function Main({
   }
 
   function changeQuery(next: string) {
-    // 深链接会把选区同步给搜索栏。忽略这一回显，保留原来的换行。
     if (lastQuery.current === next || (next === initialText && currentDraft.current === initialText)) return;
     pendingSelection.current = false;
     setSubmittedText(undefined);
@@ -360,14 +363,7 @@ export default function Main({
       () => true,
       () => false
     );
-    if (persisted) {
-      try {
-        await reopenWithText(text, true);
-        return true;
-      } catch {
-        // 重新打开失败时，当前命令保留编辑结果。
-      }
-    }
+    if (persisted && (await reopenWithText(text, true))) return true;
     setSubmittedText(undefined);
     await resetQuery();
     updateDraft(text);
