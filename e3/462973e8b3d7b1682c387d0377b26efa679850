@@ -1,0 +1,24 @@
+src/youdao_translate.tsx
+  s_d697e01cc19000::t_52ef6253c5a707 1,23,28,31,125,162,180,186,204,216,280-281,284,287,292,295-300,304-305,331-332,343,363,365,371,384,398
+  s_d697e01cc19000::t_0f8c11c8d5ffc1 385-387
+README.md
+  s_d697e01cc19000::t_52ef6253c5a707 13,20,23-24,28,31
+package.json
+  s_d697e01cc19000::t_52ef6253c5a707 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e3462973e8b3d7b1682c387d0377b26efa679850",
+  "prompts": {},
+  "sessions": {
+    "s_d697e01cc19000": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29a9e-84a5-7832-bb58-8d7fb56de6f7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "SaberWang <saberwang8023@163.com>"
+    }
+  }
+}
