@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Action,
   ActionPanel,
   clearSearchBar,
-  Detail,
   Form,
   getSelectedText,
   Icon,
@@ -21,15 +20,15 @@ import { Translation, TranslationSettings, translateText } from "./translation";
 
 const defaultSettings: TranslationSettings = { mode: "custom", pair: { from: "auto", to: "auto" } };
 
-export interface SelectionLaunchContext {
+interface SelectionLaunchContext {
   selectionText?: string;
   editOnly?: boolean;
 }
 
-function launchSelection(text: string, editOnly = false) {
+function reopenWithText(text: string, editOnly = false) {
   // Tinycast 用 fallbackText 回填搜索栏。Raycast 可通过启动上下文读取原文。
   const options = {
-    name: "translate_selection",
+    name: "youdao_translate",
     type: LaunchType.UserInitiated,
     fallbackText: text,
     context: { selectionText: text, editOnly },
@@ -123,7 +122,7 @@ function ResultActions({
   result: Translation;
   text: string;
   speech: ReturnType<typeof useSpeech>;
-  editAction?: React.ReactNode;
+  editAction: React.ReactElement;
 }) {
   return (
     <ActionPanel>
@@ -160,23 +159,10 @@ interface ResultInput {
   onEdit: () => void;
 }
 
-function Result({
-  text,
-  settings,
-  onClose,
-  input,
-}: {
-  text: string;
-  settings: TranslationSettings;
-  onClose?: () => void;
-  input?: ResultInput;
-}) {
+function Result({ text, settings, input }: { text: string; settings: TranslationSettings; input: ResultInput }) {
   const [state, setState] = useState<ResultState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const speech = useSpeech();
-  const { pop } = useNavigation();
-
-  useEffect(() => onClose, [onClose]);
   useEffect(() => {
     const controller = new AbortController();
     setState({ status: "loading" });
@@ -191,13 +177,13 @@ function Result({
     return () => controller.abort();
   }, [text, settings, attempt]);
 
-  const search = input && {
+  const search = {
     searchText: input.query,
     searchBarPlaceholder: "输入新文字替换原文",
     onSearchTextChange: input.onChange,
     filtering: false,
   };
-  const editAction = input && (
+  const editAction = (
     <Action
       title="编辑原文和语言"
       icon={Icon.Pencil}
@@ -207,7 +193,6 @@ function Result({
   );
 
   function renderDetail(title: string, markdown: string, actions: React.ReactElement, rowTitle = title) {
-    if (!input) return <Detail navigationTitle={title} markdown={markdown} actions={actions} />;
     return (
       <List {...search} navigationTitle={title} isShowingDetail>
         <List.Item title={rowTitle} detail={<List.Item.Detail markdown={markdown} />} actions={actions} />
@@ -216,12 +201,10 @@ function Result({
   }
 
   if (state.status === "loading") {
-    return input ? (
+    return (
       <List {...search} navigationTitle="正在翻译" isLoading>
         <List.EmptyView title="正在翻译" />
       </List>
-    ) : (
-      <Detail navigationTitle="正在翻译" markdown="" isLoading />
     );
   }
   if (state.status === "error") {
@@ -230,7 +213,7 @@ function Result({
       plainMarkdown(state.message),
       <ActionPanel>
         <Action title="重试" icon={Icon.ArrowClockwise} onAction={() => setAttempt((attempt) => attempt + 1)} />
-        {editAction ?? <Action title="返回编辑" icon={Icon.Pencil} onAction={pop} />}
+        {editAction}
       </ActionPanel>
     );
   }
@@ -289,64 +272,37 @@ function Result({
 export default function Main({
   fallbackText,
   launchContext,
-  translateSelection = false,
 }: {
   fallbackText?: string;
   launchContext?: SelectionLaunchContext;
-  translateSelection?: boolean;
 }) {
   const { push } = useNavigation();
-  const initialText = fallbackText?.trim() ? fallbackText : launchContext?.selectionText;
+  const contextText = typeof launchContext?.selectionText === "string" ? launchContext.selectionText : undefined;
+  const initialText = fallbackText?.trim() ? fallbackText : contextText;
   const [draft, setDraft] = useState(initialText);
   const [query, setQuery] = useState(singleLine(initialText ?? ""));
-  const [inlineText, setInlineText] = useState<string>();
+  const [submittedText, setSubmittedText] = useState<string>();
   const lastQuery = useRef(query);
   const currentDraft = useRef(draft);
-  const openingResult = useRef(false);
-  const pendingSelection = useRef(translateSelection && !launchContext?.editOnly);
+  const pendingSelection = useRef(!launchContext?.editOnly);
   const [settings, setSettings] = useState<TranslationSettings>();
-
-  const openResult = useCallback(
-    (text: string, settings: TranslationSettings) => {
-      if (translateSelection) {
-        setInlineText(text);
-        return;
-      }
-      if (openingResult.current) return;
-      openingResult.current = true;
-      push(
-        <Result
-          text={text}
-          settings={settings}
-          onClose={() => {
-            openingResult.current = false;
-          }}
-        />
-      );
-    },
-    [push, translateSelection]
-  );
 
   useEffect(() => {
     let active = true;
-    if (initialText === undefined) {
+    if (initialText === undefined && pendingSelection.current) {
       getSelectedText().then(
         async (selection) => {
-          if (!active || currentDraft.current !== undefined || !selection.trim()) return;
-          if (pendingSelection.current) {
-            try {
-              await launchSelection(selection);
-              return;
-            } catch {
-              if (!active || currentDraft.current !== undefined) return;
-            }
+          if (!active || !pendingSelection.current || !selection.trim()) return;
+          try {
+            await reopenWithText(selection);
+            return;
+          } catch {
+            if (!active || !pendingSelection.current) return;
           }
           currentDraft.current = selection;
           setDraft(selection);
-          if (pendingSelection.current) {
-            lastQuery.current = singleLine(selection);
-            setQuery(lastQuery.current);
-          }
+          lastQuery.current = singleLine(selection);
+          setQuery(lastQuery.current);
         },
         () => undefined
       );
@@ -372,8 +328,8 @@ export default function Main({
     const text = currentDraft.current?.trim();
     if (!pendingSelection.current || !text || !settings) return;
     pendingSelection.current = false;
-    openResult(text, settings);
-  }, [draft, settings, openResult]);
+    setSubmittedText(text);
+  }, [draft, settings]);
 
   function updateDraft(text: string) {
     currentDraft.current = text;
@@ -384,7 +340,7 @@ export default function Main({
     // 深链接会把选区同步给搜索栏。忽略这一回显，保留原来的换行。
     if (lastQuery.current === next || (next === initialText && currentDraft.current === initialText)) return;
     pendingSelection.current = false;
-    setInlineText(undefined);
+    setSubmittedText(undefined);
     lastQuery.current = next;
     setQuery(next);
     updateDraft(next);
@@ -404,15 +360,15 @@ export default function Main({
       () => true,
       () => false
     );
-    if (translateSelection && persisted) {
+    if (persisted) {
       try {
-        await launchSelection(text, true);
+        await reopenWithText(text, true);
         return true;
       } catch {
         // 重新打开失败时，当前命令保留编辑结果。
       }
     }
-    setInlineText(undefined);
+    setSubmittedText(undefined);
     await resetQuery();
     updateDraft(text);
     setSettings(selected);
@@ -425,8 +381,10 @@ export default function Main({
     push(<DraftEditor text={currentDraft.current ?? ""} settings={settings} onSave={save} />);
   }
 
-  if (inlineText && settings) {
-    return <Result text={inlineText} settings={settings} input={{ query, onChange: changeQuery, onEdit: editDraft }} />;
+  if (submittedText && settings) {
+    return (
+      <Result text={submittedText} settings={settings} input={{ query, onChange: changeQuery, onEdit: editDraft }} />
+    );
   }
 
   function translate() {
@@ -437,7 +395,7 @@ export default function Main({
     }
     if (!settings) return;
     pendingSelection.current = false;
-    openResult(text, settings);
+    setSubmittedText(text);
   }
 
   const hasText = Boolean(draft?.trim());

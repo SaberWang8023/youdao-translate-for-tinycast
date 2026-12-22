@@ -11,14 +11,7 @@
       "name": "youdao_translate",
       "title": "Translate",
       "subtitle": "Youdao Translate 4 Tinycast",
-      "description": "Translate text using Youdao",
-      "mode": "view"
-    },
-    {
-      "name": "translate_selection",
-      "title": "翻译选区",
-      "subtitle": "Youdao Translate 4 Tinycast",
-      "description": "直接翻译当前应用中选中的文字",
+      "description": "直接翻译选中的文字，也可以输入或粘贴原文",
       "mode": "view"
     }
   ],
