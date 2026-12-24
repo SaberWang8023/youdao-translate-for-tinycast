@@ -1,0 +1,22 @@
+Tests/TranslateTests/VoiceTests.swift
+  s_4fe59af447d32e::t_156b495f2fa372 11
+  s_4fe59af447d32e::t_941b53ca4d3406 1-10,12-22
+Sources/Translate/Speech.swift
+  s_4fe59af447d32e::t_941b53ca4d3406 37-62,66,80-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b12a35e33696eb432c33ce6d519be97b7efe39f1",
+  "prompts": {},
+  "sessions": {
+    "s_4fe59af447d32e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a17b-664d-73a1-987e-11dede2113b7",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "SaberWang <saberwang8023@163.com>"
+    }
+  }
+}
