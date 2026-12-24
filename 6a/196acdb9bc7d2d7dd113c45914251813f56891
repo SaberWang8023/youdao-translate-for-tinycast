@@ -1,0 +1,66 @@
+Sources/Translate/Command.swift
+  s_4fe59af447d32e::t_e0bd0bf9061328 23,25-27,32
+  s_4fe59af447d32e::t_67f799a39400d6 1-22,24,28-31,33-126,128-150,152-187,189-242
+  s_4fe59af447d32e::t_cc9f2bb9eb56b7 127,151,188
+Tests/TranslateTests/CommandTests.swift
+  s_4fe59af447d32e::t_e0bd0bf9061328 1-101,103-134,136-143,145-153,155-159,161-171,173-201
+  s_4fe59af447d32e::t_e8995a16e2036b 102,135,144,154,160,172
+Package.swift
+  s_4fe59af447d32e::t_a7b77e5ec38371 1-9,11-12
+  s_4fe59af447d32e::t_8bd02af7e6fc8c 10
+Scripts/install.sh
+  s_4fe59af447d32e::t_ed590e4bc01861 22
+  s_4fe59af447d32e::t_91af4e61c7a13b 1-21
+Sources/Translate/Views.swift
+  s_4fe59af447d32e::t_1ef798db0c0011 1-5,8-51,53-62,64-120,123-136
+  s_4fe59af447d32e::t_66d2655f35c2bf 6-7,52,63,121-122
+Sources/Translate/Speech.swift
+  s_4fe59af447d32e::t_e0bd0bf9061328 5-13
+  s_4fe59af447d32e::t_1ef798db0c0011 1-4,14-43,45-77
+  s_4fe59af447d32e::t_8d0c16b46a3aab 44
+CHANGELOG.md
+  s_4fe59af447d32e::t_ee58ea05515267 1-9
+README.md
+  s_4fe59af447d32e::t_ee58ea05515267 1,3,5-12,14,16,18-21,23,25-40,43-48,50,52
+Scripts/prepare.sh
+  s_4fe59af447d32e::t_a7b77e5ec38371 1-22
+Scripts/pack.sh
+  s_4fe59af447d32e::t_a7b77e5ec38371 1-19
+Sources/Translate/Languages.swift
+  s_4fe59af447d32e::t_a7b77e5ec38371 1-22,24-29
+  s_4fe59af447d32e::t_7373dbdf5f6500 23
+Sources/Translate/Translation.swift
+  s_4fe59af447d32e::t_449b7b558a5aa5 125-136,141
+  s_4fe59af447d32e::t_8d4826967bc455 1-101,103-124,137-140,142-144,146-223,225-252
+  s_4fe59af447d32e::t_ae2e9366dd53c0 102,145,224
+Sources/Translate/Entry.swift
+  s_4fe59af447d32e::t_67f799a39400d6 1-45
+Tests/TranslateTests/TranslationTests.swift
+  s_4fe59af447d32e::t_449b7b558a5aa5 145-154
+  s_4fe59af447d32e::t_8370aeae7173d5 1-42,44-49,51-114,116-133,135-144
+  s_4fe59af447d32e::t_a7c31d847fffed 43,50,115,134
+.gitignore
+  s_4fe59af447d32e::t_a7b77e5ec38371 1-3,6
+extension.json
+  s_4fe59af447d32e::t_a7b77e5ec38371 1-21
+.github/workflows/check.yml
+  s_4fe59af447d32e::t_4df3750ec1dccb 1,10-17
+.swift-format
+  s_4fe59af447d32e::t_55f7560b8fd62b 2-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6a196acdb9bc7d2d7dd113c45914251813f56891",
+  "prompts": {},
+  "sessions": {
+    "s_4fe59af447d32e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a17b-664d-73a1-987e-11dede2113b7",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "SaberWang <saberwang8023@163.com>"
+    }
+  }
+}
