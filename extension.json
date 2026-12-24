@@ -1,0 +1,21 @@
+{
+  "id": "youdao-translate",
+  "name": "有道翻译",
+  "version": "1.0.0",
+  "description": "用有道翻译选中或输入的文字，支持多行编辑和朗读。",
+  "author": { "name": "Saber", "github": "SaberWang8023" },
+  "categories": ["productivity"],
+  "icon": "assets/translate.png",
+  "permissions": ["network", "accessibility"],
+  "preferences": [
+    { "name": "app-key", "type": "text", "title": "应用 ID", "required": true },
+    { "name": "app-secret", "type": "secret", "title": "应用密钥", "required": true },
+    { "name": "handle-annotation", "type": "checkbox", "title": "移除代码注释标记", "default": false },
+    { "name": "split-camel-case", "type": "checkbox", "title": "拆分驼峰标识符", "default": true }
+  ],
+  "commands": [{
+    "name": "translate", "title": "Translate", "mode": "view",
+    "keywords": ["翻译", "有道", "youdao"],
+    "arguments": [{ "name": "text", "type": "text", "title": "原文" }]
+  }]
+}

@@ -1,26 +1,11 @@
-# Dependencies
+/.build/
+/.swiftpm/
+/Vendor/
 /node_modules/
-
-# Tinycast 扩展构建产物
 /dist/
-
-# TypeScript
-*.tsbuildinfo
-
-# Env files
+/.test-dist/
 .env
 .env.*
-
-# Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# OS
 .DS_Store
-
-# Editor
 .vscode/
 .idea/
-
-/.test-dist/
