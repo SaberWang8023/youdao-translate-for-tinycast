@@ -82,6 +82,32 @@ private final class Host {
     #expect(Speech.locales("en") == ["en-US", "en-GB"])
 }
 
+@Test("无选区、仅空白或无读取权限时，显示输入框并等待回车")
+@MainActor func manualTranslation() async throws {
+    let results: [Result<ExtensionWire.Value?, ExtensionWire.HostCallError>] = [
+        .success(nil), .success(.text("")), .success(.text(" \n\t")), .failure(.permissionOff),
+    ]
+    for result in results {
+        let host = Host()
+        host.launch()
+        host.command.receive(.reply(.init(id: 1, result: result)))
+        try await host.waitForRow("draft")
+        host.event(.search(text: "Good morning"))
+        try await host.waitForRow("draft")
+        #expect(host.calls == [.selectedText])
+        guard case .list(let list) = host.renders.last?.ui else {
+            Issue.record("未显示输入框")
+            continue
+        }
+        let primary = try #require(list.sections.first?.items.first?.actions.first)
+        #expect(primary.id == "translate")
+        host.event(.action(primary.id))
+        try await host.waitForRow("main")
+        host.event(.action("source"))
+        #expect(host.speech.last?.text == "Good morning")
+    }
+}
+
 @Test("迟到的选区不覆盖输入，回车提交前使用最新草稿")
 @MainActor func selection() async throws {
     let host = Host()

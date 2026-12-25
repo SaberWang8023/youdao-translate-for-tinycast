@@ -19,6 +19,7 @@ func manifest() throws {
     #expect(manifest.api == nil)
     #expect(manifest.commands.map(\.name) == ["translate"])
     #expect(manifest.commands.first?.arguments?.first?.name == "text")
+    #expect(manifest.commands.first?.arguments?.contains(where: \.isRequired) == false)
     #expect(manifest.permissions == [.network, .accessibility])
     #expect(manifest.preferences.filter(\.isRequired).map(\.kind) == [.text, .secret])
     #expect(manifest.preferences.last?.defaultValue == .bool(true))
