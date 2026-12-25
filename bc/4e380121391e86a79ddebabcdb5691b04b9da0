@@ -1,0 +1,23 @@
+README.md
+  s_60ababbfcf442f::t_a026f688e954a4 23,25-27,29,31,49
+Tests/TranslateTests/CommandTests.swift
+  s_60ababbfcf442f::t_261746256dba1f 85-110
+Tests/TranslateTests/TranslationTests.swift
+  s_60ababbfcf442f::t_b634d5690ea836 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bc4e380121391e86a79ddebabcdb5691b04b9da0",
+  "prompts": {},
+  "sessions": {
+    "s_60ababbfcf442f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ad96-2387-7882-8dc3-7e39b76b2f8d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "SaberWang <saberwang8023@163.com>"
+    }
+  }
+}
